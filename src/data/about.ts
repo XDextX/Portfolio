@@ -71,10 +71,10 @@ export const ABOUT = {
     },
     socials,
     phraseKeys: PHRASE_KEYS,
-    // The proposal's copy (spec 035).
+    // The proposal's copy (spec 035), its years matched to the CV.
     bio: {
-        es: "Desarrollo soluciones de software completas, desde la arquitectura hasta su puesta en producción. Más de 6 años de experiencia trabajando con .NET, Java, TypeScript y tecnologías en la nube.",
-        en: "I build complete software solutions, from the architecture to production. Over 6 years of experience working with .NET, Java, TypeScript and cloud technologies."
+        es: "Desarrollo soluciones de software completas, desde la arquitectura hasta su puesta en producción. Más de 4 años de experiencia trabajando con .NET, Java, TypeScript y tecnologías en la nube.",
+        en: "I build complete software solutions, from the architecture to production. Over 4 years of experience working with .NET, Java, TypeScript and cloud technologies."
     }
 } as const;
 

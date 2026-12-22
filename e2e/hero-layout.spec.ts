@@ -7,12 +7,12 @@ import { ABOUT } from '../src/data/about';
 
 // Spec 035: the hero arranged like the proposal — framed avatar tile, larger role line, phrases
 // stacked on the right on a wide sheet and in a row under the name on a narrow one, the proposal's
-// bio, the hero's own «Email» label.
+// bio (its years since matched to the CV), the hero's own «Email» label.
 
 const HERO = 'section.section--hero';
 const read = (l: string) => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'i18n', 'locales', `${l}.json`), 'utf-8'));
 const at = (o: any, k: string) => k.split('.').reduce((n, p) => n?.[p], o);
-const PROPOSAL_BIO = 'Desarrollo soluciones de software completas, desde la arquitectura hasta su puesta en producción. Más de 6 años de experiencia trabajando con .NET, Java, TypeScript y tecnologías en la nube.';
+const PROPOSAL_BIO = 'Desarrollo soluciones de software completas, desde la arquitectura hasta su puesta en producción. Más de 4 años de experiencia trabajando con .NET, Java, TypeScript y tecnologías en la nube.';
 
 async function open(page: Page, width: number, theme: 'light' | 'dark' = 'light', locale = 'es') {
     await page.setViewportSize({ width, height: 900 });
