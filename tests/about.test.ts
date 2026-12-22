@@ -11,16 +11,16 @@ const COMPONENT = path.resolve(process.cwd(), 'src', 'components', 'AboutSection
 describe('ABOUT data and assets', () => {
     it('exposes a resumeUrl and an avatar', () => {
         expect(ABOUT).toBeDefined();
-        expect(typeof ABOUT.resumeUrl).toBe('string');
         expect(typeof ABOUT.avatar).toBe('string');
-        expect(ABOUT.resumeUrl.length).toBeGreaterThan(0);
+        expect(Object.keys(ABOUT.resumeUrl).sort()).toEqual(['en', 'es']);
+        expect(ABOUT.resumeUrl.es).not.toBe(ABOUT.resumeUrl.en);
         expect(ABOUT.avatar.length).toBeGreaterThan(0);
     });
 
-    it('points the CV at a file that exists in public/', async () => {
+    it.each(Object.values(ABOUT.resumeUrl))('points the CV at a file that exists in public/: %s', async (url) => {
         // resumeUrl is a root-absolute URL; strip the leading slash to locate it
         // on disk.
-        const relative = ABOUT.resumeUrl.replace(/^\/+/, '');
+        const relative = url.replace(/^\/+/, '');
         const stat = await fsp.stat(path.resolve(process.cwd(), 'public', relative));
 
         expect(stat.isFile()).toBe(true);
@@ -67,9 +67,9 @@ describe('ABOUT.socials', () => {
  * passed on the import path, and a ternary check flagged its own explanatory note.
  */
 describe('AboutSection sources its data from ABOUT', () => {
-    it('links the CV through ABOUT.resumeUrl', () => {
+    it('links the CV of the page locale through ABOUT.resumeUrl', () => {
         const src = fs.readFileSync(COMPONENT, 'utf-8');
-        expect(src).toMatch(/href=\{ABOUT\.resumeUrl\}/);
+        expect(src).toMatch(/href=\{ABOUT\.resumeUrl\[lang\]\}/);
     });
 
     it('iterates ABOUT.socials instead of a hardcoded list', () => {

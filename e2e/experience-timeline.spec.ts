@@ -1,3 +1,4 @@
+import { ABOUT } from '../src/data/about';
 import { test, expect, type Page } from '@playwright/test';
 import { E2E_URL as DEV_URL } from './helpers/server';
 import { THEMES, openIn, gotoPastOverlay, installHelpers, settled, axQuery, type Theme } from './helpers/rendered';
@@ -160,28 +161,31 @@ test.describe('experience timeline (spec 013)', () => {
         });
     }
 
-    test('cv link: one link after the list, the hero CV, no download (RF-7)', async ({ page, request }) => {
-        await openIn(page, DEV_URL, 'light', '/?lang=es');
-        const r = await page.locator(SECTION).evaluate((s) => {
-            const links = [...s.querySelectorAll('a.exp-cv')];
-            const list = s.querySelector('.exp-list');
-            const link = links[0] as HTMLAnchorElement | undefined;
-            return {
-                count: links.length,
-                after: !!link && !!list && !!(list.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING),
-                href: link?.getAttribute('href') ?? null,
-                hero: document.querySelector('.btn-cv')?.getAttribute('href') ?? null,
-                download: link?.hasAttribute('download') ?? false,
-            };
+    for (const lang of ['es', 'en'] as const) {
+        test(`cv link ${lang}: one link after the list, the hero CV in the page locale, no download (RF-7)`, async ({ page, request }) => {
+            await openIn(page, DEV_URL, 'light', `/?lang=${lang}`);
+            const r = await page.locator(SECTION).evaluate((s) => {
+                const links = [...s.querySelectorAll('a.exp-cv')];
+                const list = s.querySelector('.exp-list');
+                const link = links[0] as HTMLAnchorElement | undefined;
+                return {
+                    count: links.length,
+                    after: !!link && !!list && !!(list.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING),
+                    href: link?.getAttribute('href') ?? null,
+                    hero: document.querySelector('.btn-cv')?.getAttribute('href') ?? null,
+                    download: link?.hasAttribute('download') ?? false,
+                };
+            });
+            const offenders: string[] = [];
+            if (r.count !== 1) offenders.push(`RF-7: ${r.count} CV links in the section`);
+            if (!r.after) offenders.push('RF-7: the CV link does not follow the list');
+            if (r.href !== r.hero) offenders.push(`RF-7: the link points at ${r.href}, the hero at ${r.hero}`);
+            if (r.href !== ABOUT.resumeUrl[lang]) offenders.push(`RF-7: ${lang} links ${r.href}`);
+            if (r.download) offenders.push('RF-7: the link downloads the CV');
+            if (r.href) { const res = await request.get(new URL(r.href, DEV_URL).href); if (res.status() !== 200) offenders.push(`RF-7: ${r.href} answers ${res.status()}`); }
+            expect(offenders, offenders.join('\n')).toEqual([]);
         });
-        const offenders: string[] = [];
-        if (r.count !== 1) offenders.push(`RF-7: ${r.count} CV links in the section`);
-        if (!r.after) offenders.push('RF-7: the CV link does not follow the list');
-        if (r.href !== r.hero) offenders.push(`RF-7: the link points at ${r.href}, the hero at ${r.hero}`);
-        if (r.download) offenders.push('RF-7: the link downloads the CV');
-        if (r.href) { const res = await request.get(new URL(r.href, DEV_URL).href); if (res.status() !== 200) offenders.push(`RF-7: ${r.href} answers ${res.status()}`); }
-        expect(offenders, offenders.join('\n')).toEqual([]);
-    });
+    }
 
     test('narrow: at 390px the rail sits left of every card, each period inside its card (RF-8)', async ({ page }) => {
         await page.setViewportSize({ width: 390, height: 844 });

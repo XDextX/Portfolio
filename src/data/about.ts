@@ -65,7 +65,10 @@ export const ABOUT = {
     location: "Costa Rica",
     avatar: "https://github.com/XDextX.png",
     // Root-absolute: a relative path breaks on /proyectos and /proyectos/[name].
-    resumeUrl: "/cv/German Montero CV EN.pdf",
+    resumeUrl: {
+        es: "/cv/German Montero CV ES.pdf",
+        en: "/cv/German Montero CV EN.pdf",
+    },
     socials,
     phraseKeys: PHRASE_KEYS,
     // The proposal's copy (spec 035).
